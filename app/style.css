@@ -1,0 +1,443 @@
+/* CIVIQ — the site's own look.
+   Palette: deep navy, signal red, gold — the Philippine flag colours —
+   on clean ivory paper. Grotesque sans display type (heavy weights,
+   tight tracking, uppercase kickers), system sans body — no webfonts,
+   so the first load stays small and offline. */
+
+:root {
+  --navy: #12294d;
+  --navy-deep: #0a1a33;
+  --navy-soft: #3a5a8c;
+  --navy-pale: #e6ebf2;
+  --navy-mist: #f2f5f9;
+  --red: #c8102e;
+  --red-soft: #e2574c;
+  --gold: #d4a017;
+  --gold-soft: #f2d98c;
+  --paper: #faf7f0;
+  --card: #fffdf8;
+  --ink: #1a2332;
+  --muted: #6b7280;
+  --line: #e2e5ea;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Grotesque display: heavy weight, tight tracking, no serif anywhere. */
+h1, h2, h3, .brand-name, .kpi-value, .big-stat, .hero-figure, .tile-value {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 { font-size: 2.1rem; margin: 0.4rem 0 0.6rem; }
+h2 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+h3 { font-size: 1.05rem; margin-bottom: 0.3rem; }
+
+p { margin: 0 0 0.7rem; }
+a { color: var(--navy); }
+a:hover { color: var(--red); }
+
+/* ---- Header ---- */
+.site-header {
+  background: var(--navy-deep);
+  color: #fff;
+  padding: 0.9rem 0 0;
+}
+.site-header .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.brand-name {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.brand-name:hover { color: var(--gold-soft); }
+.brand-tag { color: #aebdd4; font-size: 0.9rem; }
+.site-nav {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+  padding-bottom: 0;
+}
+.site-nav a {
+  color: #c6d2e4;
+  text-decoration: none;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+.site-nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.site-nav a.active {
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-weight: 700;
+}
+
+/* ---- Layout ---- */
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.2rem 20px 2rem;
+}
+.site-footer {
+  border-top: 2px solid var(--navy);
+  padding: 1.2rem 20px 2rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.site-footer p { margin-bottom: 0.3rem; }
+
+/* ---- Hero: asymmetric navy band + tile-map preview side by side ---- */
+.hero {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 1.1rem;
+}
+.hero-band {
+  background: var(--navy-deep);
+  color: #fff;
+  border-radius: 16px;
+  padding: 1.15rem 1.4rem 1.05rem;
+  flex: 1 1 58%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hero-band h1 { color: #fff; font-size: 2.1rem; margin: 0.25rem 0 0.4rem; }
+.hero-band .eyebrow { color: var(--gold-soft); }
+.hero-figure {
+  font-size: 2.9rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0.35rem 0 0.15rem;
+}
+.hero-figure span { color: var(--gold-soft); }
+.hero-sub { color: #c6d2e4; font-size: 0.95rem; margin: 0 0 0.8rem; }
+.hero-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.86rem;
+  color: #e8eef7;
+  white-space: nowrap;
+}
+.chip b { color: var(--gold-soft); font-weight: 800; }
+.hero-note { color: #8ba3c7; font-size: 0.85rem; margin: auto 0 0; padding-top: 0.6rem; }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--red);
+  margin-bottom: 0.2rem;
+}
+.lede { font-size: 1.08rem; color: #3c4658; max-width: 62ch; }
+
+/* Hero tile-map preview: the 18-region grid, small, population scale. */
+.hero-map {
+  flex: 1 1 42%;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.9rem 1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+}
+.hero-map h2 { font-size: 0.95rem; margin-bottom: 0.1rem; }
+.hero-map .card-sub { font-size: 0.85rem; margin-bottom: 0.6rem; }
+.hero-map .tile-grid { flex: 1; gap: 5px; }
+.hero-map .tile { min-height: 30px; padding: 0.3rem 0.5rem 0.25rem; }
+.hero-map .tile-code { font-size: 0.68rem; }
+.hero-map .tile-value { font-size: 0.72rem; }
+
+/* ---- Tile map (signature device) ---- */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.tile {
+  border-radius: 8px;
+  padding: 0.45rem 0.5rem 0.4rem;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  color: #fff;
+  text-align: left;
+  border: none;
+  cursor: default;
+}
+.tile-code {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tile-value { font-size: 0.92rem; font-weight: 800; }
+.tile-name {
+  font-size: 0.68rem;
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1.2;
+}
+.tile-nodata {
+  background: #d7dce3 !important;
+  color: var(--muted);
+}
+.tile-nodata .tile-value { color: var(--muted); }
+.tile-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.6rem;
+}
+.tile-legend .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* ---- KPI cards: navy top border each; the population card alone
+   takes gold (the page's single most important figure). Every card
+   carries a bold trend line and a slim sparkline at its foot. ---- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 1.1rem;
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.95rem 0.7rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.kpi:hover { border-color: var(--navy); box-shadow: 0 2px 10px rgba(18, 41, 77, 0.14); }
+.kpi-lead { border-top-color: var(--gold); }
+.kpi-label { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+.kpi-trend { font-size: 0.86rem; font-weight: 700; line-height: 1.3; }
+.kpi-trend.trend-good { color: var(--navy); }
+.kpi-trend.trend-bad { color: var(--red); }
+.kpi-trend.trend-flat { color: var(--muted); }
+.kpi-detail { font-size: 0.88rem; color: #3c4658; }
+.kpi-spark { display: block; margin-top: 4px; }
+.kpi-spark svg { display: block; }
+.src { font-size: 0.78rem; color: var(--muted); }
+
+/* ---- Cards & charts ---- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+.card-sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.chart-body svg { display: block; }
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.2rem;
+}
+.chart-row .card { margin-bottom: 0; }
+.tabs { display: flex; gap: 6px; }
+.tab {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.32rem 0.8rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.tab:hover { border-color: var(--navy); }
+.tab.active { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+
+/* ---- Highlights / key findings ---- */
+.highlights h2 { margin-bottom: 0.7rem; }
+.highlight-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.highlight {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 0.95rem 1.05rem;
+}
+.highlight:nth-child(2) { border-left-color: var(--red); }
+.highlight:nth-child(3) { border-left-color: var(--navy); }
+.highlight:nth-child(4) { border-left-color: var(--navy-soft); }
+.highlight p { margin-bottom: 0.35rem; }
+
+/* ---- Tables ---- */
+.table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
+.table th, .table td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid var(--line); }
+.table th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table.sortable th[data-sort-key] { cursor: pointer; }
+.table.sortable th[data-sort-key]:hover { color: var(--navy); }
+.table.sortable th.sorted-asc::after { content: " ▲"; color: var(--navy); }
+.table.sortable th.sorted-desc::after { content: " ▼"; color: var(--navy); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.table-wrap { overflow-x: auto; }
+.table-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+.table-tools label { font-weight: 700; font-size: 0.92rem; }
+.table-tools input[type="search"] {
+  margin-left: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--ink);
+}
+.table-count { color: var(--muted); font-size: 0.9rem; }
+
+/* ---- Facts, trade, big stats ---- */
+.facts { list-style: none; margin: 0; padding: 0; }
+.facts li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts li:last-child { border-bottom: none; }
+.fact-label { font-weight: 700; min-width: 200px; }
+.fact-value { font-size: 1.15rem; font-weight: 800; }
+.fact-note { color: var(--muted); font-size: 0.9rem; }
+.big-stat {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.3rem;
+}
+.big-stat span { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 0.95rem; font-weight: 400; color: var(--ink); }
+.trade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0.6rem 0; }
+.trade-item {
+  background: var(--navy-pale);
+  border-radius: 10px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.trade-label { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.trade-value { font-size: 1.45rem; font-weight: 800; }
+.trade-note { font-size: 0.88rem; color: #3c4658; }
+
+.page-note { color: var(--muted); font-size: 0.92rem; }
+.method li { margin-bottom: 0.5rem; }
+
+/* ---- CSV download button ---- */
+.btn {
+  display: inline-block;
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--navy-deep); color: #fff; }
+.btn-ghost {
+  background: transparent;
+  color: var(--navy);
+}
+.btn-ghost:hover { background: var(--navy-pale); color: var(--navy); }
+
+/* ---- Phone layout ---- */
+@media (max-width: 720px) {
+  h1 { font-size: 1.7rem; }
+  .hero { flex-direction: column; }
+  .hero-band { max-width: 100%; padding: 1.1rem 1.2rem; }
+  .hero-band h1 { font-size: 1.8rem; }
+  .hero-figure { font-size: 2.2rem; }
+  .hero-map { padding: 0.8rem; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .chart-row { grid-template-columns: 1fr; }
+  .highlight-grid { grid-template-columns: 1fr; }
+  .trade-grid { grid-template-columns: 1fr; }
+  .site-nav a { padding: 0.45rem 0.55rem; font-size: 0.9rem; }
+  .card-head { flex-direction: column; }
+  .fact-label { min-width: 0; }
+  main { padding: 1rem 14px 1.6rem; }
+  .site-header .wrap { padding: 0 14px; }
+  .kpi-value { font-size: 1.3rem; }
+  .big-stat { font-size: 1.6rem; }
+  .tile { min-height: 46px; }
+  .tile-name { display: none; }
+}
