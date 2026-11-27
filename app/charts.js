@@ -36,7 +36,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 // Vertical bar chart. data: [{label, value}]. Negative values hang below
 // the zero line; the zero line is drawn so a dip (e.g. 2020) reads clearly.
-export function barChart(data, { width = 640, height = 300, unit = '', min = null } = {}) {
+// opts.lastColor recolors the final bar (V3's GDP-growth card marks the
+// latest year red); the default keeps the baseline gold last bar.
+export function barChart(data, { width = 640, height = 300, unit = '', min = null, lastColor = GOLD, decimals = 2 } = {}) {
   const padL = 52, padR = 12, padT = 18, padB = 34;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -61,17 +63,21 @@ export function barChart(data, { width = 640, height = 300, unit = '', min = nul
     const cx = padL + slot * i + slot / 2;
     const top = Math.min(y(d.value), zeroY);
     const h = Math.abs(zeroY - y(d.value));
-    const color = d.value < 0 ? RED : i === data.length - 1 ? GOLD : NAVY;
+    const color = d.value < 0 ? RED : i === data.length - 1 ? lastColor : NAVY;
     out += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW}" height="${Math.max(h, 1.5).toFixed(1)}" rx="3" fill="${color}"><title>${esc(d.label)}: ${fmtNum(d.value)}${unit}</title></rect>`;
     const labelY = d.value < 0 ? zeroY + h + 14 : top - 6;
-    out += `<text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1a2332">${fmtNum(d.value)}${unit}</text>`;
+    out += `<text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1a2332">${fmtNum(d.value, decimals)}${unit}</text>`;
     out += `<text x="${cx.toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="12" fill="#6b7280">${esc(d.label)}</text>`;
   });
   return `${out}</svg>`;
 }
 
 // Line chart with dots and value labels. data: [{label, value}].
-export function lineChart(data, { width = 640, height = 300, unit = '%' } = {}) {
+// opts: color (line + dot colour, default navy), area (fill under the
+// line with the colour at low opacity — the V3 inflation mini-chart),
+// badgeLast (string: render the last point's value as a red pill with
+// this text, for the V3 population-trend card).
+export function lineChart(data, { width = 640, height = 300, unit = '%', color = NAVY, area = false, badgeLast = null, decimals = 2 } = {}) {
   const padL = 52, padR = 16, padT = 24, padB = 34;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -100,16 +106,27 @@ export function lineChart(data, { width = 640, height = 300, unit = '%' } = {}) 
     out += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${width - padR}" y2="${zeroY.toFixed(1)}" stroke="#8a94a6" stroke-width="1.5"/>`;
   }
   const points = data.map((d, i) => `${x(i).toFixed(1)},${y(d.value).toFixed(1)}`).join(' ');
-  out += `<polyline points="${points}" fill="none" stroke="${NAVY}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (area) {
+    const areaPts = `${padL},${y(lo).toFixed(1)} ${points} ${width - padR},${y(lo).toFixed(1)}`;
+    out += `<polygon points="${areaPts}" fill="${color}" fill-opacity="0.10" />`;
+  }
+  out += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   data.forEach((d, i) => {
     const negative = d.value < 0;
-    out += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="4.5" fill="${negative ? RED : NAVY}" stroke="#faf7f0" stroke-width="2"><title>${esc(d.label)}: ${fmtNum(d.value)}${unit}</title></circle>`;
+    out += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="4.5" fill="${negative ? RED : color}" stroke="#faf7f0" stroke-width="2"><title>${esc(d.label)}: ${fmtNum(d.value)}${unit}</title></circle>`;
     const labelY = negative ? y(d.value) + 18 : y(d.value) - 10;
     // First and last labels are anchored inward so they never overlap the
     // y-axis tick text (first point) or clip at the right edge (last point).
     const anchor = i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle';
     const labelX = i === 0 ? x(i) + 8 : i === data.length - 1 ? x(i) - 8 : x(i);
-    out += `<text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#1a2332">${fmtNum(d.value)}${unit}</text>`;
+    if (badgeLast !== null && i === data.length - 1) {
+      // Red pill with white text, centred on the last point above it.
+      const bw = badgeLast.length * 8 + 20;
+      const bx = Math.min(Math.max(x(i) - bw / 2, padL), width - padR - bw);
+      out += `<rect x="${bx.toFixed(1)}" y="${(y(d.value) - 32).toFixed(1)}" width="${bw}" height="22" rx="11" fill="${RED}" /><text x="${(bx + bw / 2).toFixed(1)}" y="${(y(d.value) - 17).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${esc(badgeLast)}</text>`;
+    } else {
+      out += `<text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="700" fill="#1a2332">${fmtNum(d.value, decimals)}${unit}</text>`;
+    }
     out += `<text x="${x(i).toFixed(1)}" y="${height - 12}" text-anchor="middle" font-size="12" fill="#6b7280">${esc(d.label)}</text>`;
   });
   return `${out}</svg>`;

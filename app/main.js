@@ -3,13 +3,13 @@
 //   #/            Overview
 //   #/economy     Economy
 //   #/society     Society
-//   #/regions     Regions (18-tile map + searchable, sortable table)
+//   #/regions     Regions (geographic map + searchable, sortable table)
 //   #/sources     Sources & Methodology
 //
 // window.__shotReady is false while a page renders and true once it is on
 // screen, so a screenshot script knows when to capture.
 
-import { home, economy, society, regions, sources, missing } from './views.js';
+import { home, economy, society, regions, sources, missing, GEO_METRICS, mapLegend, rankTableHtml, RANK_METRIC_HEAD } from './views.js';
 import { regions as regionData, regionTotals, kpis, populationTrend, gdpGrowth, gdpNominal } from './data.js';
 import { metricColor } from './charts.js';
 
@@ -122,61 +122,70 @@ function bindRegionTable(root) {
   });
 }
 
-// Region tile map: metric toggle buttons recolour every tile and swap the
-// value shown. Poverty shows the families series (labelled); HDI shows the
-// Global Data Lab modelled value (labelled); NIR has no HDI value.
-function bindTileMap(root) {
-  const map = root.querySelector('#tile-map');
+// Geographic map: metric toggle buttons recolour every region path (and
+// its code label) and swap the legend, the ranked table and the source
+// line. Poverty shows the families series (labelled); HDI shows the
+// Global Data Lab modelled value (labelled); NIR has no HDI value and
+// renders grey with a "no data" label. The map appears twice: the compact
+// card on Overview (map + ranked table) and the full section on Regions
+// (map + legend). Only one page renders at a time, so the shared ids are
+// safe.
+function bindGeoMap(root) {
+  const map = root.querySelector('#geo-map');
   if (!map) return;
-  const tiles = Array.from(map.querySelectorAll('.tile'));
-  const metricLabel = root.querySelector('#tile-metric-label');
-  const metricSource = root.querySelector('#tile-metric-source');
+  const scope = map.closest('.map-section, .dash-card');
+  const paths = Array.from(map.querySelectorAll('.geo-region'));
+  const labels = Array.from(map.querySelectorAll('.geo-label'));
+  const metricLabel = root.querySelector('#geo-metric-label');
+  const metricSource = root.querySelector('#geo-metric-source');
+  const rankTable = root.querySelector('#geo-rank-table');
+  const rankHead = root.querySelector('#geo-rank-metric-head');
   const ranges = {
     population: [Math.min(...regionData.map((r) => r.population)), Math.max(...regionData.map((r) => r.population))],
     poverty: [Math.min(...regionData.map((r) => r.povertyFam2025)), Math.max(...regionData.map((r) => r.povertyFam2025))],
     hdi: [Math.min(...regionData.filter((r) => r.hdi !== null).map((r) => r.hdi)), Math.max(...regionData.filter((r) => r.hdi !== null).map((r) => r.hdi))],
   };
-  const labels = {
-    population: 'Population (2024 Census)',
-    poverty: 'Poverty incidence among families, 2025 (%)',
-    hdi: 'Human Development Index, 2023 (Global Data Lab, modelled)',
-  };
-  const sourceLines = {
-    population: 'Source: PSA, 2024 Census of Population (1 July 2024)',
-    poverty: 'Source: PSA, 2025 FIES — poverty incidence among families, %',
-    hdi: 'Source: Global Data Lab subnational HDI v10.x, 2023 (modelled, not UNDP official). NIR: no data — region created 2024.',
-  };
-  const formatters = {
-    population: (v) => `${(v / 1000000).toFixed(2)}m`,
-    poverty: (v) => `${v.toFixed(1)}%`,
-    hdi: (v) => (v === null ? 'no data' : v.toFixed(3)),
-  };
-  const valueOf = {
-    population: (r) => r.population,
-    poverty: (r) => r.povertyFam2025,
-    hdi: (r) => r.hdi,
-  };
 
   function applyMetric(metric) {
     const [lo, hi] = ranges[metric];
-    tiles.forEach((tile) => {
-      const code = tile.dataset.code;
+    const def = GEO_METRICS[metric];
+    paths.forEach((path) => {
+      const code = path.dataset.code;
       const r = regionData.find((x) => x.code === code);
-      const v = valueOf[metric](r);
-      const { bg, fg } = metricColor(metric, v, lo, hi);
-      tile.style.background = bg;
-      tile.style.color = fg;
-      tile.classList.toggle('tile-nodata', v === null);
-      tile.querySelector('.tile-value').textContent = formatters[metric](v);
+      const v = def.valueOf(r);
+      const { bg } = metricColor(metric, v, lo, hi);
+      path.setAttribute('fill', bg);
+      path.classList.toggle('geo-nodata', v === null);
+      const title = path.querySelector('title');
+      if (title) title.textContent = `${r.name} — ${def.format(v)} (${def.label})`;
     });
-    if (metricLabel) metricLabel.textContent = labels[metric];
-    if (metricSource) metricSource.textContent = sourceLines[metric];
+    labels.forEach((label) => {
+      const code = label.dataset.code;
+      const r = regionData.find((x) => x.code === code);
+      const v = def.valueOf(r);
+      const { bg, fg } = metricColor(metric, v, lo, hi);
+      // NCR's label sits in Manila Bay (paper), not on the region.
+      if (code === 'NCR') {
+        label.setAttribute('fill', '#1a2332');
+        label.setAttribute('stroke', '#faf7f0');
+      } else {
+        label.setAttribute('fill', fg);
+        label.setAttribute('stroke', bg);
+      }
+    });
+    if (metricLabel) metricLabel.textContent = def.label;
+    if (metricSource) metricSource.textContent = def.source;
+    // Re-query: the legend node is replaced on every toggle.
+    const legendEl = root.querySelector('#geo-legend');
+    if (legendEl) legendEl.outerHTML = mapLegend(metric);
+    if (rankTable) rankTable.innerHTML = rankTableHtml(metric);
+    if (rankHead) rankHead.textContent = RANK_METRIC_HEAD[metric];
   }
 
-  map.closest('.card, section')?.querySelectorAll('[data-metric]')?.forEach((btn) => {
+  scope.querySelectorAll('[data-metric]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const metric = btn.dataset.metric;
-      map.closest('.card, section').querySelectorAll('[data-metric]').forEach((b) => {
+      scope.querySelectorAll('[data-metric]').forEach((b) => {
         b.classList.toggle('active', b === btn);
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
@@ -236,10 +245,8 @@ function render() {
     a.classList.toggle('active', target === path);
   });
   bindTabs(app);
-  if (path === '/regions') {
-    bindRegionTable(app);
-    bindTileMap(app);
-  }
+  if (path === '/' || path === '/regions') bindGeoMap(app);
+  if (path === '/regions') bindRegionTable(app);
   bindCsvDownload(app);
   window.scrollTo(0, 0);
   window.__shotReady = true;
