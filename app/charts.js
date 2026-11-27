@@ -53,7 +53,7 @@ export function barChart(data, { width = 640, height = 300, unit = '', min = nul
   for (let i = 0; i <= 4; i++) {
     const v = lo + ((hi - lo) * i) / 4;
     const gy = y(v);
-    out += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${width - padR}" y2="${gy.toFixed(1)}" stroke="#e2e5ea" stroke-width="1"/>`;
+    out += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${width - padR}" y2="${gy.toFixed(1)}" stroke="#e7dfc9" stroke-width="1"/>`;
     out += `<text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6b7280">${fmtNum(v, 0)}${unit}</text>`;
   }
   out += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${width - padR}" y2="${zeroY.toFixed(1)}" stroke="#8a94a6" stroke-width="1.5"/>`;
@@ -92,7 +92,7 @@ export function lineChart(data, { width = 640, height = 300, unit = '%' } = {}) 
   for (let i = 0; i <= 4; i++) {
     const v = lo + ((hi - lo) * i) / 4;
     const gy = y(v);
-    out += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${width - padR}" y2="${gy.toFixed(1)}" stroke="#e2e5ea" stroke-width="1"/>`;
+    out += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${width - padR}" y2="${gy.toFixed(1)}" stroke="#e7dfc9" stroke-width="1"/>`;
     out += `<text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6b7280">${fmtNum(v, 0)}${unit}</text>`;
   }
   const zeroY = y(0);
@@ -103,7 +103,7 @@ export function lineChart(data, { width = 640, height = 300, unit = '%' } = {}) 
   out += `<polyline points="${points}" fill="none" stroke="${NAVY}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   data.forEach((d, i) => {
     const negative = d.value < 0;
-    out += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="4.5" fill="${negative ? RED : NAVY}" stroke="#faf7f0" stroke-width="2"><title>${esc(d.label)}: ${fmtNum(d.value)}${unit}</title></circle>`;
+    out += `<circle cx="${x(i).toFixed(1)}" cy="${y(d.value).toFixed(1)}" r="4.5" fill="${negative ? RED : NAVY}" stroke="#fffdf8" stroke-width="2"><title>${esc(d.label)}: ${fmtNum(d.value)}${unit}</title></circle>`;
     const labelY = negative ? y(d.value) + 18 : y(d.value) - 10;
     // First and last labels are anchored inward so they never overlap the
     // y-axis tick text (first point) or clip at the right edge (last point).

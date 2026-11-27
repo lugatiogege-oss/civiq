@@ -55,7 +55,9 @@ const sparkSeries = {
 
 function kpiCard(k) {
   const t = k.trend;
-  const arrow = t.arrow ? `${t.arrow} ` : '';
+  // Four trend texts in data.js already start with their own arrow
+  // ("▼ 5.8 points from 2023") — do not prepend a second one.
+  const arrow = t.arrow && !t.text.startsWith(t.arrow) ? `${t.arrow} ` : '';
   const trendCls = t.tone === 'good' ? 'trend-good' : t.tone === 'bad' ? 'trend-bad' : 'trend-flat';
   const trendHtml = `<span class="kpi-trend ${trendCls}">${esc(arrow)}${esc(t.text)}</span>`;
   const sparkHtml = k.spark
@@ -104,6 +106,12 @@ export function home() {
     gdpGrowth.map((d) => ({ label: String(d.year), value: d.value })),
     { unit: '%' },
   );
+  const topByPop = [...regionList].sort((a, b) => b.population - a.population).slice(0, 5);
+  const topRows = topByPop
+    .map(
+      (r, i) => `<li class="rank-item"><span class="rank-num">${i + 1}</span><span class="rank-name">${esc(r.name)}</span><span class="rank-value">${(r.population / 1000000).toFixed(2)}m</span></li>`,
+    )
+    .join('');
   const news = highlights
     .map(
       (h) => `<article class="highlight">
@@ -119,11 +127,11 @@ export function home() {
     <h1>The Philippines in numbers</h1>
     <p class="hero-figure">112,729,484<span> people</span></p>
     <p class="hero-sub">1 July 2024 Census — up 3.69 million from 2020, growing 0.80% a year.</p>
-    <div class="hero-chips">
-      <span class="chip">GDP <b>$461.7B</b> (2024)</span>
-      <span class="chip">Growth <b>5.7%</b> (2024)</span>
-      <span class="chip">Poverty <b>9.7%</b> (2025)</span>
-      <span class="chip">HDI <b>0.720</b> (2023)</span>
+    <div class="hero-stats">
+      <div class="stat-tile"><span class="stat-label">GDP</span><span class="stat-year">2024</span><span class="stat-value">$461.7B</span></div>
+      <div class="stat-tile"><span class="stat-label">Growth</span><span class="stat-year">2024</span><span class="stat-value">5.7%</span></div>
+      <div class="stat-tile"><span class="stat-label">Poverty</span><span class="stat-year">2025</span><span class="stat-value">9.7%</span></div>
+      <div class="stat-tile"><span class="stat-label">HDI</span><span class="stat-year">2023</span><span class="stat-value">0.720</span></div>
     </div>
     <p class="hero-note">Data 2023–2025 · Sources: PSA, World Bank, UNDP</p>
   </div>
@@ -137,8 +145,27 @@ export function home() {
 <div class="chart-row">
 ${plainCard('Population by census', 'Millions, census counts — 2010, 2015, 2020, 2024', popLine, 'PSA, 2024 Census (Ref. 2025-258)')}
 ${plainCard('GDP growth', 'Percent, real, year on year — 2020 is the pandemic contraction', growthBars, 'PSA, 2019–2025')}
+<section class="card top-regions" aria-label="Top regions">
+  <div class="card-head">
+    <div><h2>Top 5 regions</h2><p class="card-sub" id="top-regions-sub">By population, 2024 Census</p></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-list-metric="population" aria-pressed="true">Population</button>
+      <button type="button" class="tab" data-list-metric="poverty" aria-pressed="false">Poverty (families)</button>
+    </div>
+  </div>
+  <ol class="rank-list" id="top-regions-list">${topRows}</ol>
+  <span class="src">Source: PSA, 2024 Census; PSA, 2025 FIES</span>
+  <p class="page-note">…and 13 more regions — see <a href="#/regions">Regions</a>.</p>
+</section>
 </div>
-<section class="kpi-grid" aria-label="Key indicators">${cards}</section>
+<section class="kpi-band" aria-label="Key indicators">
+  <div class="kpi-band-head">
+    <p class="kicker">Key indicators</p>
+    <h2>Eight numbers that matter</h2>
+    <p class="kpi-band-sub">Every card carries its source and year; the trend line is the verified change.</p>
+  </div>
+  <div class="kpi-grid">${cards}</div>
+</section>
 <section class="highlights" aria-label="Key findings">
   <h2>Key findings</h2>
   <div class="highlight-grid">${news}</div>
@@ -174,7 +201,8 @@ export function economy() {
       return `<tr><td>${esc(r.name)}</td><td class="num">${fmtNum(ri.value, 1)}%</td></tr>`;
     })
     .join('');
-  return `<h1>Economy</h1>
+  return `<p class="kicker">National accounts · PSA &amp; World Bank</p>
+<h1>Economy</h1>
 <p class="lede">GDP of $461.7 billion in 2024 ($487.1 billion in 2025), growth of 5.7% easing to 4.4%, and inflation down to a 1.7% annual average in 2025 — before surging to 7.8% in October 2026.</p>
 ${chartCard('growth', 'GDP growth, 2019–2025', 'Percent, real, year on year — 2020 fell 9.5% in the pandemic', [{ label: 'Line', view: 'line' }, { label: 'Bars', view: 'bars' }], `<div data-pane="line">${growthLine}</div><div data-pane="bars" hidden>${growthBars}</div>`, 'PSA, 2019–2025')}
 ${plainCard('GDP, nominal', 'Current US$ billions — the economy has grown every year except 2020', gdpLine, 'World Bank WDI (NY.GDP.MKTP.CD)')}
@@ -245,7 +273,8 @@ export function society() {
       (f) => `<li><span class="fact-label">${esc(f.label)}</span><span class="fact-value">${esc(f.value)}</span>${f.note ? `<span class="fact-note">${esc(f.note)}</span>` : ''}${srcTag(f.source)}</li>`,
     )
     .join('');
-  return `<h1>Society</h1>
+  return `<p class="kicker">People &amp; well-being · PSA, UNDP</p>
+<h1>Society</h1>
 <p class="lede">Poverty at its lowest on record (9.7%), unemployment at 4.2%, HDI at 0.720 — and a population whose median age rose to 27.7 years.</p>
 <section class="card">
   <h2>Poverty</h2>
@@ -301,7 +330,8 @@ export function regions() {
       return `<tr data-code="${esc(r.code)}"><td class="num">${i + 1}</td><td><strong>${esc(r.code)}</strong> — ${esc(r.name)}</td><td class="num">${fmtInt(r.population)}</td><td class="num">${fmtNum(share, 2)}%</td><td class="num">${fmtNum(r.povertyFam2025, 1)}%</td><td class="num">${fmtNum(r.povertyPop2025, 1)}%</td><td class="num">${fmtNum(r.povertyFam2023, 1)}%${rev}</td><td class="num">${hdi}</td></tr>`;
     })
     .join('');
-  return `<h1>Regions</h1>
+  return `<p class="kicker">The archipelago · 18 regions</p>
+<h1>Regions</h1>
 <p class="lede">18 regions, 82 provinces. CALABARZON is the most populous (16.93 million); Bicol has the highest poverty among families (16.8%); Metro Manila the lowest (0.6%).</p>
 <section class="card" aria-label="Region tile map">
   <div class="card-head">
@@ -341,7 +371,7 @@ export function regions() {
 export function sources() {
   const blocks = sourceBlocks
     .map(
-      (s) => `<section class="card">
+      (s) => `<section class="card source-block">
   <h2>${esc(s.name)}</h2>
   <p>${esc(s.what)}</p>
   <ul>${s.refs.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
@@ -349,9 +379,10 @@ export function sources() {
     )
     .join('');
   const notes = methodology.map((m) => `<li>${esc(m)}</li>`).join('');
-  return `<h1>Sources &amp; Methodology</h1>
+  return `<p class="kicker">Provenance · every figure traced</p>
+<h1>Sources &amp; Methodology</h1>
 <p class="lede">Every figure on this site can be traced to its official publication. Below is the source for each group of figures, and how we read the data.</p>
-${blocks}
+<div class="source-list">${blocks}</div>
 <section class="card">
   <h2>How to read this data</h2>
   <ol class="method">${notes}</ol>

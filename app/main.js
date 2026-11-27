@@ -186,6 +186,54 @@ function bindTileMap(root) {
   applyMetric('population');
 }
 
+// Overview top-5 regions card: the Population / Poverty (families)
+// toggle re-ranks the five regions from data.js (verified values only)
+// and swaps the subtitle. No numbers are invented here.
+function bindTopRegions(root) {
+  const list = root.querySelector('#top-regions-list');
+  if (!list) return;
+  const card = list.closest('.top-regions');
+  const sub = root.querySelector('#top-regions-sub');
+  const subs = {
+    population: 'By population, 2024 Census',
+    poverty: 'By poverty among families, 2025 (%)',
+  };
+
+  function render(metric) {
+    const sorted = [...regionData]
+      .sort((a, b) => (metric === 'population' ? b.population - a.population : b.povertyFam2025 - a.povertyFam2025))
+      .slice(0, 5);
+    list.replaceChildren(
+      ...sorted.map((r, i) => {
+        const li = document.createElement('li');
+        li.className = 'rank-item';
+        const num = document.createElement('span');
+        num.className = 'rank-num';
+        num.textContent = String(i + 1);
+        const name = document.createElement('span');
+        name.className = 'rank-name';
+        name.textContent = r.name;
+        const value = document.createElement('span');
+        value.className = 'rank-value';
+        value.textContent = metric === 'population' ? `${(r.population / 1000000).toFixed(2)}m` : `${r.povertyFam2025.toFixed(1)}%`;
+        li.append(num, name, value);
+        return li;
+      }),
+    );
+    if (sub) sub.textContent = subs[metric];
+  }
+
+  card?.querySelectorAll('[data-list-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      card.querySelectorAll('[data-list-metric]').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      render(btn.dataset.listMetric);
+    });
+  });
+}
+
 // CSV download: the headline KPIs, the population and GDP series, and the
 // 18 regions as one CSV file, built locally from data.js — no network.
 function bindCsvDownload(root) {
@@ -236,6 +284,9 @@ function render() {
     a.classList.toggle('active', target === path);
   });
   bindTabs(app);
+  if (path === '/') {
+    bindTopRegions(app);
+  }
   if (path === '/regions') {
     bindRegionTable(app);
     bindTileMap(app);
