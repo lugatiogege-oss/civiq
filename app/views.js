@@ -121,9 +121,9 @@ export function home() {
     <p class="hero-sub">1 July 2024 Census — up 3.69 million from 2020, growing 0.80% a year.</p>
     <div class="hero-chips">
       <span class="chip">GDP <b>$461.7B</b> (2024)</span>
-      <span class="chip">Growth <b>5.7%</b></span>
-      <span class="chip">Poverty <b>9.7%</b></span>
-      <span class="chip">HDI <b>0.720</b></span>
+      <span class="chip">Growth <b>5.7%</b> (2024)</span>
+      <span class="chip">Poverty <b>9.7%</b> (2025)</span>
+      <span class="chip">HDI <b>0.720</b> (2023)</span>
     </div>
     <p class="hero-note">Data 2023–2025 · Sources: PSA, World Bank, UNDP</p>
   </div>
