@@ -254,8 +254,8 @@ function geoMapSection() {
   <div class="map-controls">
     <div class="tabs map-tabs" role="tablist">
       <button type="button" class="tab active" data-metric="population" aria-pressed="true">Population</button>
-      <button type="button" class="tab" data-metric="poverty" aria-pressed="false">Poverty (families)</button>
-      <button type="button" class="tab" data-metric="hdi" aria-pressed="false">HDI (modelled)</button>
+      <button type="button" class="tab" data-metric="poverty" aria-pressed="false">Poverty</button>
+      <button type="button" class="tab" data-metric="hdi" aria-pressed="false">HDI</button>
     </div>
     <p class="map-metric" id="geo-metric-label">${GEO_METRICS.population.label}</p>
     ${mapLegend('population')}
@@ -323,7 +323,7 @@ export function home() {
     {
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
       title: 'Declining Poverty',
-      body: 'Poverty incidence fell to 9.7% in 2025, down from 15.5% in 2023.',
+      body: 'Poverty incidence among the population fell to 9.7% in 2025, down from 15.5% in 2023.',
     },
     {
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>',
@@ -387,8 +387,8 @@ export function home() {
       <div class="regions-side">
         <div class="tabs map-tabs" role="tablist">
           <button type="button" class="tab active" data-metric="population" aria-pressed="true">Population</button>
-          <button type="button" class="tab" data-metric="poverty" aria-pressed="false">Poverty (families)</button>
-          <button type="button" class="tab" data-metric="hdi" aria-pressed="false">HDI (modelled)</button>
+          <button type="button" class="tab" data-metric="poverty" aria-pressed="false">Poverty</button>
+          <button type="button" class="tab" data-metric="hdi" aria-pressed="false">HDI</button>
         </div>
         <p class="map-metric" id="geo-metric-label">${GEO_METRICS.population.label}</p>
         <table class="rank-table" aria-label="Largest regions">
@@ -402,7 +402,7 @@ export function home() {
   </section>
   <section class="card dash-card" aria-label="Economic highlights">
     <div class="card-head"><div><h2>Economic Highlights</h2><p class="card-sub">Income and prices at a glance</p></div><a class="card-link" href="#/economy">View Economy →</a></div>
-    <div class="eh-row"><span class="eh-label">GNI per Capita</span><span class="eh-value">$4,470<span class="eh-year">2024</span></span></div>
+    <div class="eh-row"><span class="eh-label">GNI per Capita (Atlas)</span><span class="eh-value">$4,470<span class="eh-year">2024</span></span></div>
     <div class="eh-row"><span class="eh-label">GDP per Capita</span><span class="eh-value">$3,985<span class="eh-year">2024</span></span></div>
     <div class="eh-row"><span class="eh-label">Inflation</span><span class="eh-value">1.7%<span class="eh-year">2025</span></span></div>
     <div class="mini-chart"><div class="chart-body">${inflMini}</div><p class="mini-cap">Inflation, annual average — 2021–2025</p></div>

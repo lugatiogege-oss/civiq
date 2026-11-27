@@ -430,7 +430,7 @@ export const society = {
 export const highlights = [
   {
     title: 'Poverty fell to 9.7% — the lowest on record',
-    text: '11.08 million Filipinos lived below the poverty line in 2025, down from 15.5% (17.54 million) in 2023. Every one of the 18 regions improved; Bicol remains highest at 16.8% of families, Metro Manila lowest at 0.6%.',
+    text: '11.08 million Filipinos lived below the poverty line in 2025, down from 15.5% (17.54 million) in 2023. Every one of the 18 regions improved on the families measure; Bicol remains highest at 16.8% of families, Metro Manila lowest at 0.6%.',
     source: 'PSA, 2025 FIES',
   },
   {

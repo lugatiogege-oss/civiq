@@ -237,8 +237,8 @@ a { color: #7fb0ff; }
 .regions-map { min-width: 0; }
 .regions-map .geo-map { max-height: 300px; }
 .regions-side { min-width: 0; }
-.map-tabs { margin-bottom: 8px; }
-.map-tabs .tab { font-size: 12.5px; padding: 5px 10px; }
+.map-tabs { margin-bottom: 8px; flex-wrap: nowrap; }
+.map-tabs .tab { font-size: 12.5px; padding: 5px 10px; white-space: nowrap; }
 .map-metric { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
 .rank-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .rank-table th, .rank-table td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -344,6 +344,11 @@ a { color: #7fb0ff; }
   font-size: 26px; font-weight: 700; text-anchor: middle;
   paint-order: stroke; stroke-width: 5px; stroke-linejoin: round;
 }
+/* Region I (Ilocos) is a one-letter label on a narrow coastal strip: it
+   renders as a ~7px sliver on desktop and is near-illegible on a phone.
+   A larger glyph (still centred on the same anchor) keeps it readable
+   without moving it off its region. */
+.geo-label[data-code="I"] { font-size: 36px; }
 .geo-island { font-size: 30px; letter-spacing: 0.3em; fill: #9aa5b8; font-weight: 600; }
 .geo-scale line { stroke: #6b7280; stroke-width: 2; }
 .geo-scale text { font-size: 20px; fill: #6b7280; }
@@ -448,6 +453,10 @@ a { color: #7fb0ff; }
 
 /* Trade grid */
 .trade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 10px 0; }
+/* NOTE: this media rule must stay AFTER the base .trade-grid rule above —
+   same specificity, so file order decides. On a phone the three trade
+   items stack; at 3 columns the "$-49.72B" value overflows the viewport. */
+@media (max-width: 760px) { .trade-grid { grid-template-columns: 1fr; } }
 .trade-item { background: var(--paper-dim); border-radius: 10px; padding: 12px 14px; }
 .trade-label { display: block; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .trade-value { display: block; font-size: 24px; font-weight: 800; color: var(--ink); }
